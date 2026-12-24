@@ -1,7 +1,7 @@
 # Diseño de Esquema de Base de Datos — Hielos Carvan
 
 ## 1. Elección del dominio
-Plataforma de gestión de pedidos y reparto de bolsas de hielo (3 kg a 10 kg) en Zona Sur, Buenos Aires, utilizada por clientes (para realizar pedidos y consultar zonas) y administradores (para gestionar pedidos, estados y zonas de cobertura)[cite: 6, 7, 8, 9].
+Plataforma de gestión de pedidos y reparto de bolsas de hielo (3 kg a 10 kg) en Zona Sur, Buenos Aires, utilizada por clientes (para realizar pedidos y consultar zonas) y administradores (para gestionar pedidos, estados y zonas de cobertura).
 
 ## 2. Diagrama del modelo
 ![Diagrama ER](./diagrama-db.png)
@@ -9,24 +9,24 @@ Plataforma de gestión de pedidos y reparto de bolsas de hielo (3 kg a 10 kg) en
 ### Equivalencia con tipos nativos de MongoDB / Mongoose
 En el diagrama exportado desde `dbdiagram.io` se usaron tipos equivalentes (`varchar`, `timestamp`, `json`, `number`) para compilar el DBML, pero en el modelo real de Mongoose los campos se definen así:
 
-* **`users`**: `_id` (`ObjectId`), `name` (`String`), `email` (`String`), `phone` (`String`), `role` (`String`), `active` (`Boolean`), `createdAt` (`Date`).
-* **`delivery_zones`**: `_id` (`ObjectId`), `name` (`String`), `code` (`String`), `shippingFee` (`Number`), `minBags` (`Number`), `active` (`Boolean`).
-* **`orders`**: `_id` (`ObjectId`), `userId` (`ObjectId`, ref: `users`), `zoneId` (`ObjectId`, ref: `delivery_zones`), `status` (`String`), `deliveryDate` (`Date`), `items` (`Array` de `Object`), `deliveryAddress` (`Object`), `totalAmount` (`Number`), `createdAt` (`Date`).
+- **`users`**: `_id` (`ObjectId`), `name` (`String`), `email` (`String`), `phone` (`String`), `role` (`String`), `active` (`Boolean`), `createdAt` (`Date`).
+- **`delivery_zones`**: `_id` (`ObjectId`), `name` (`String`), `code` (`String`), `shippingFee` (`Number`), `minBags` (`Number`), `active` (`Boolean`).
+- **`orders`**: `_id` (`ObjectId`), `userId` (`ObjectId`, ref: `users`), `zoneId` (`ObjectId`, ref: `delivery_zones`), `status` (`String`), `deliveryDate` (`Date`), `items` (`Array` de `Object`), `deliveryAddress` (`Object`), `totalAmount` (`Number`), `createdAt` (`Date`).
 
 Relaciones:
-* `users` → `orders` (**1:N**): un usuario puede realizar muchos pedidos.
-* `delivery_zones` → `orders` (**1:N**): una zona de reparto cubre muchos pedidos.
+- `users` → `orders` (**1:N**): un usuario puede realizar muchos pedidos.
+- `delivery_zones` → `orders` (**1:N**): una zona de reparto cubre muchos pedidos.
 
 ## 3. Justificación de embeber vs. referenciar
-* **Por qué `delivery_zones` y `users` se referencian (`ObjectId`)**: los datos de usuarios y zonas se reutilizan en múltiples pedidos y cambian de forma independiente (por ejemplo, actualizar `shippingFee` o `minBags` de una zona no debería reescribir pedidos históricos, y evitar duplicar datos del cliente reduce inconsistencias)[cite: 6, 7, 8, 9].
-* **Por qué `items` y `deliveryAddress` se embeben**: representan el detalle puntual del pedido en el momento de la compra y se leen siempre junto con la orden, sin necesitar una colección propia ni consultas cruzadas extra[cite: 6, 7].
+- **Por qué `delivery_zones` y `users` se referencian (`ObjectId`)**: los datos de usuarios y zonas se reutilizan en múltiples pedidos y cambian de forma independiente (por ejemplo, actualizar `shippingFee` o `minBags` de una zona no debería reescribir pedidos históricos, y evitar duplicar datos del cliente reduce inconsistencias).
+- **Por qué `items` y `deliveryAddress` se embeben**: representan el detalle puntual del pedido en el momento de la compra y se leen siempre junto con la orden, sin necesitar una colección propia ni consultas cruzadas extra.
 
 ## 4. Índices propuestos
-* `users.email` (**único**): evita registrar dos cuentas con el mismo correo y acelera el login.
-* `delivery_zones.code` (**único**): garantiza códigos de zona sin duplicados.
-* `orders.userId` (índice simple): acelera el historial de pedidos por cliente.
-* `orders.zoneId` (índice simple): acelera filtros y reportes de reparto por zona.
-* `orders.status` + `orders.deliveryDate` (índice compuesto): facilita listar pedidos pendientes o en camino por fecha.
+- `users.email` (**único**): evita registrar dos cuentas con el mismo correo y acelera el login.
+- `delivery_zones.code` (**único**): garantiza códigos de zona sin duplicados.
+- `orders.userId` (índice simple): acelera el historial de pedidos por cliente.
+- `orders.zoneId` (índice simple): acelera filtros y reportes de reparto por zona.
+- `orders.status` + `orders.deliveryDate` (índice compuesto): facilita listar pedidos pendientes o en camino por fecha.
 
 ## 5. Documentos de ejemplo
 
